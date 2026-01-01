@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 새해 복 많이 받으세요</title>
+
+    <!-- Open Graph 메타 태그 (카카오톡 썸네일용) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="2026 새해 복 많이 받으세요 🐴">
+    <meta property="og:description" content="새해 인사 카드가 도착했습니다">
+    <meta property="og:image" content="https://yun-woo.com/newyear/imgs/newyear2026_3.jpg">
+    <meta property="og:url" content="https://yun-woo.com/newyear/">
+    <style>
+        body {
+            font-family: 'Gowun Dodum', sans-serif, Arial;
+            background-color: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            color: #333;
+        }
+        .card-container {
+            position: relative;
+            width: 90vw;
+            max-width: 500px;
+            /* 이미지 비율 유지 (1696x2528) */
+            aspect-ratio: 1696 / 2528;
+            background-image: url('imgs/newyear2026_3.jpg');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .message-area {
+            position: absolute;
+            /* 이미지 분석을 통해 얻은 좌표 - 중앙 편지 영역 */
+            top: 22%;
+            left: 22%;
+            width: 56%;
+            height: 45%;
+            border: none;
+            background: transparent;
+            resize: none;
+            font-size: clamp(13px, 2.8vw, 15px);
+            line-height: 1.7;
+            color: #5a4a42;
+            padding: 10px;
+            outline: none;
+            font-family: inherit;
+            overflow-y: auto;
+            font-weight: bold;
+        }
+        /* 스크롤바 디자인 */
+        .message-area::-webkit-scrollbar {
+            width: 8px;
+        }
+        .message-area::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2); 
+            border-radius: 4px;
+        }
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+            z-index: 10;
+        }
+        button {
+            background-color: #c9a227; /* 새해 골드 */
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s, background-color 0.2s;
+            font-family: inherit;
+        }
+        button:hover {
+            transform: scale(1.05);
+            background-color: #a8891c;
+        }
+        #share-link-container {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        input[type="text"] {
+            width: 300px;
+            max-width: 80vw;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+            background: #f9f9f9;
+        }
+
+        /* 모바일 최적화 */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+                min-height: auto;
+            }
+            .card-container {
+                width: 95vw;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            }
+            .message-area {
+                padding: 5px;
+                line-height: 1.5;
+            }
+            .controls {
+                margin-top: 15px;
+                padding: 0 10px;
+            }
+            button {
+                padding: 14px 25px;
+                font-size: 1rem;
+                width: 100%;
+                max-width: 300px;
+            }
+            #share-link-container {
+                margin: 15px 10px;
+                padding: 12px;
+            }
+            input[type="text"] {
+                width: 100%;
+                max-width: none;
+                box-sizing: border-box;
+            }
+        }
+
+        /* 아주 작은 화면 */
+        @media (max-width: 380px) {
+            .message-area {
+                padding: 3px;
+            }
+        }
+    </style>
+    <!-- 예쁜 손글씨 폰트 적용 -->
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <!-- LZ-String 압축 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+</head>
+<body>
+
+    <div class="card-container">
+        <!-- 편지 쓰는 영역 -->
+        <textarea id="letter-content" class="message-area" placeholder="여기에 소중한 마음을 담아보세요..."></textarea>
+    </div>
+
+    <div class="controls">
+        <button id="action-btn" onclick="generateLink()">🎍 새해 인사 보내기 (링크 생성)</button>
+
+        <div id="share-link-container">
+            <p style="margin:0 0 5px 0;">👇 아래 주소를 복사해서 친구에게 보내세요!</p>
+            <input type="text" id="share-url" readonly onclick="this.select()">
+        </div>
+    </div>
+
+    <footer style="margin-top: 20px; color: #888; font-size: 0.75rem;">
+        NEXON NXML 동아리 제작
+    </footer>
+
+    <script>
+        const textarea = document.getElementById('letter-content');
+        const actionBtn = document.getElementById('action-btn');
+        const shareContainer = document.getElementById('share-link-container');
+        const shareUrlInput = document.getElementById('share-url');
+
+        // 편지 내용 디코딩 (접두사로 구분)
+        function decodeLetter(encoded) {
+            // 1. 새 방식: lz: 접두사가 있으면 LZ-String
+            if (encoded.startsWith('lz:')) {
+                return LZString.decompressFromEncodedURIComponent(encoded.slice(3));
+            }
+
+            // 2. 기존 btoa 방식
+            try {
+                return decodeURIComponent(atob(encoded));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 페이지 로드 시 URL에 편지 내용이 있는지 확인
+        window.onload = function() {
+            const params = new URLSearchParams(window.location.search);
+            const encodedContent = params.get('letter');
+
+            if (encodedContent) {
+                const content = decodeLetter(encodedContent);
+                if (content) {
+                    textarea.value = content;
+                    textarea.readOnly = true; // 읽기 전용으로 변경
+
+                    // 버튼을 '답장 쓰기'로 변경
+                    actionBtn.textContent = "🎊 나도 새해 인사 보내기";
+                    actionBtn.onclick = function() {
+                        window.location.href = window.location.pathname; // 파라미터 지우고 새로고침
+                    };
+                } else {
+                    console.error("Error decoding letter");
+                }
+            }
+        };
+
+        function generateLink() {
+            const content = textarea.value.trim();
+            if (!content) {
+                alert("편지 내용을 입력해주세요!");
+                return;
+            }
+
+            // LZ-String으로 압축 (URL 길이 단축, lz: 접두사로 구분)
+            const encoded = 'lz:' + LZString.compressToEncodedURIComponent(content);
+
+            // 현재 주소 뒤에 파라미터 추가
+            const currentUrl = window.location.href.split('?')[0];
+            const fullUrl = `${currentUrl}?letter=${encoded}`;
+
+            shareUrlInput.value = fullUrl;
+            shareContainer.style.display = 'block';
+
+            // Web Share API 지원 시 공유 버튼 표시
+            if (navigator.share) {
+                actionBtn.textContent = "📤 공유하기";
+                actionBtn.onclick = function() {
+                    navigator.share({
+                        title: '2026 새해 복 많이 받으세요!',
+                        text: '새해 인사가 도착했어요',
+                        url: fullUrl
+                    }).catch(() => {});
+                };
+            } else {
+                actionBtn.style.display = 'none'; // 버튼 숨김
+            }
+
+            // 자동으로 클립보드 복사 시도
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                alert("링크가 복사되었습니다! 친구에게 붙여넣기(Ctrl+V) 하세요.");
+            }).catch(() => {
+                // 자동 복사 실패 시 사용자가 직접 복사하도록 안내
+            });
+        }
+    </script>
+</body>
+</html>
