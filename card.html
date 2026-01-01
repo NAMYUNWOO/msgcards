@@ -157,23 +157,16 @@
     </div>
 
     <div class="controls">
-        <button id="action-btn" onclick="generateLink()">🎍 새해 인사 보내기 (링크 생성)</button>
+        <button id="action-btn" onclick="generateLink()">카드 만들기</button>
 
-        <div id="share-link-container">
-            <p style="margin:0 0 5px 0;">👇 아래 주소를 복사해서 친구에게 보내세요!</p>
-            <input type="text" id="share-url" readonly onclick="this.select()">
-        </div>
+        <button id="save-image-btn" onclick="saveAsImage()" style="display: none; margin-top: 10px;">📷 이미지로 저장</button>
     </div>
 
-    <footer style="margin-top: 20px; color: #888; font-size: 0.75rem;">
-        NEXON NXML 동아리 제작
-    </footer>
 
     <script>
         const textarea = document.getElementById('letter-content');
         const actionBtn = document.getElementById('action-btn');
-        const shareContainer = document.getElementById('share-link-container');
-        const shareUrlInput = document.getElementById('share-url');
+        const saveImageBtn = document.getElementById('save-image-btn');
 
         // 편지 내용 디코딩 (접두사로 구분)
         function decodeLetter(encoded) {
@@ -226,29 +219,86 @@
             const currentUrl = window.location.href.split('?')[0];
             const fullUrl = `${currentUrl}?letter=${encoded}`;
 
-            shareUrlInput.value = fullUrl;
-            shareContainer.style.display = 'block';
+            // 공유하기 버튼 → URL 복사 기능
+            actionBtn.textContent = "📤 공유하기";
+            actionBtn.onclick = function() {
+                navigator.clipboard.writeText(fullUrl).then(() => {
+                    alert("링크가 복사되었습니다! 친구에게 붙여넣기(Ctrl+V) 하세요.");
+                }).catch(() => {});
+            };
 
-            // Web Share API 지원 시 공유 버튼 표시
-            if (navigator.share) {
-                actionBtn.textContent = "📤 공유하기";
-                actionBtn.onclick = function() {
-                    navigator.share({
-                        title: '2026 새해 복 많이 받으세요!',
-                        text: '새해 인사가 도착했어요',
-                        url: fullUrl
-                    }).catch(() => {});
-                };
-            } else {
-                actionBtn.style.display = 'none'; // 버튼 숨김
-            }
+            // 이미지 저장 버튼 표시
+            saveImageBtn.style.display = 'block';
 
-            // 자동으로 클립보드 복사 시도
+            // 자동으로 클립보드 복사
             navigator.clipboard.writeText(fullUrl).then(() => {
                 alert("링크가 복사되었습니다! 친구에게 붙여넣기(Ctrl+V) 하세요.");
-            }).catch(() => {
-                // 자동 복사 실패 시 사용자가 직접 복사하도록 안내
+            }).catch(() => {});
+        }
+
+        async function saveAsImage() {
+            const img = new Image();
+            img.src = 'imgs/newyear2026_3.jpg';
+
+            await new Promise(resolve => {
+                if (img.complete) resolve();
+                else img.onload = resolve;
             });
+
+            // 원본 이미지 크기로 캔버스 생성
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;   // 1696
+            canvas.height = img.height; // 2528
+            const ctx = canvas.getContext('2d');
+
+            // 배경 이미지 그리기
+            ctx.drawImage(img, 0, 0);
+
+            // 텍스트 영역 좌표 (CSS 비율 기준: top:22%, left:22%, width:56%, height:45%)
+            const textX = img.width * 0.22 + img.width * 0.02;  // left + padding
+            const textY = img.height * 0.22 + img.height * 0.015;
+            const textWidth = img.width * 0.56 - img.width * 0.04;
+
+            // 텍스트 스타일 (브라우저 CSS와 동일한 비율로 계산)
+            // CSS: font-size ~15px at 500px width → 원본 1696px 기준으로 스케일
+            const scale = img.width / 500;  // 약 3.39
+            const fontSize = 15 * scale;    // 약 51px
+            const lineHeight = fontSize * 1.7;  // CSS line-height: 1.7
+            ctx.fillStyle = '#5a4a42';
+            ctx.font = 'bold ' + fontSize + 'px "Gowun Dodum", sans-serif';
+
+            // 텍스트 줄바꿈 처리
+            const text = textarea.value;
+            const lines = text.split('\n');
+            let y = textY + lineHeight;
+
+            for (const line of lines) {
+                // 긴 줄은 자동 줄바꿈
+                const words = line.split('');
+                let currentLine = '';
+
+                for (const char of words) {
+                    const testLine = currentLine + char;
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > textWidth && currentLine) {
+                        ctx.fillText(currentLine, textX, y);
+                        currentLine = char;
+                        y += lineHeight;
+                    } else {
+                        currentLine = testLine;
+                    }
+                }
+                ctx.fillText(currentLine, textX, y);
+                y += lineHeight;
+            }
+
+            // 파일로 다운로드
+            const link = document.createElement('a');
+            link.download = '2026_새해카드.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            alert('이미지가 저장되었습니다!');
         }
     </script>
 </body>
